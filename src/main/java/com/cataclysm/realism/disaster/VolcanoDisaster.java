@@ -50,7 +50,6 @@ public final class VolcanoDisaster extends DisasterInstance {
                 level.addFreshEntity(LavaBombEntity.spawn(level, new Vec3(epicenter.x, ventY + 2.0, epicenter.z), vel));
             }
 
-            // Propagate expanding Pyroclastic Density Current surge ring
             if (phase == DisasterPhase.ACTIVE_PEAK && (ageTicks % 6 == 0)) {
                 surgeRadius += 1.45 + intensity * 0.25;
                 if (surgeRadius > 48.0 + intensity * 8.0) {
@@ -59,7 +58,6 @@ public final class VolcanoDisaster extends DisasterInstance {
                 PyroclasticSurgeModel.propagateRing(level, epicenter, surgeRadius, intensity, envelope, director.getFireEngine());
             }
 
-            // Downwind ash fallout
             if (ageTicks % 6 == 0) {
                 Vec3 wind = director.getWindEngine().getBaseWindMs();
                 double wx = wind.x * 2.8 + (rand.nextDouble() - 0.5) * (24.0 + intensity * 8.0);
@@ -70,7 +68,7 @@ public final class VolcanoDisaster extends DisasterInstance {
                 BlockPos ashPos = new BlockPos(ax, ay, az);
                 if (level.isLoaded(ashPos) && level.getBlockState(ashPos).isAir()
                         && !level.getBlockState(ashPos.below()).isAir()) {
-                    level.setBlock(ashPos, Blocks.GRAY_CARPET.defaultBlockState(), 3);
+                    level.setBlock(ashPos, Blocks.LIGHT_GRAY_CARPET.defaultBlockState(), 3);
                 }
             }
 

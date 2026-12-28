@@ -45,7 +45,6 @@ public final class VolumetricWaterEngine {
             if (!level.isLoaded(pos)) continue;
             BlockState current = level.getBlockState(pos);
 
-            // Water-lava cooling physics with real steam burst & hiss
             if (current.is(Blocks.LAVA)) {
                 level.setBlock(pos, Blocks.OBSIDIAN.defaultBlockState(), 3);
                 level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 4, 0.3, 0.2, 0.3, 0.05);
@@ -56,7 +55,6 @@ public final class VolumetricWaterEngine {
                 level.setBlock(pos, Blocks.WATER.defaultBlockState(), 3);
             }
 
-            // Downward gravity flow priority
             BlockPos below = pos.below();
             if (level.isLoaded(below)) {
                 BlockState bs = level.getBlockState(below);
@@ -70,7 +68,6 @@ public final class VolumetricWaterEngine {
                 }
             }
 
-            // Lateral equalization & lava quenching
             for (Direction h : Direction.Plane.HORIZONTAL) {
                 BlockPos adj = pos.relative(h);
                 if (!level.isLoaded(adj)) continue;
@@ -83,7 +80,6 @@ public final class VolumetricWaterEngine {
         }
     }
 
-    /** Apply realistic buoyancy and quadratic hydrodynamic drag to entities caught in flood surges. */
     public static void applyWaveForce(Entity entity, Vec3 waveVelocityMs, double submersionRatio) {
         double s = Math.max(0.0, Math.min(1.0, submersionRatio));
         if (s <= 0.01) return;
@@ -96,7 +92,7 @@ public final class VolumetricWaterEngine {
                 v.y * drag + buoyancy + push.y,
                 v.z * drag + push.z
         );
-        entity.hurtMarked = true;
+        entity.hasImpulse = true;
     }
 
     public int getPendingCount() {
