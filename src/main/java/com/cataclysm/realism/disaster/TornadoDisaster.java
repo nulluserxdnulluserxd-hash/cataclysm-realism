@@ -23,8 +23,6 @@ import java.util.List;
 
 /**
  * Supercell Tornado / Waterspout using the analytical Burgers-Rott + multi-vortex suction model.
- * Realistic lifecycle: Wall cloud -> Rope touchdown -> Stovepipe/Wedge -> Waterspout -> Rope-out.
- * EF4/EF5 tornadoes perform authentic ground scouring and tree debarking (stripping bark to bare wood).
  */
 public final class TornadoDisaster extends DisasterInstance {
     private final EnhancedFujitaScale efScale;
@@ -127,7 +125,7 @@ public final class TornadoDisaster extends DisasterInstance {
             Vec3 v = vortex.sampleVelocityMs(e.getX(), e.getY(), e.getZ());
             if (v.lengthSqr() > 1.0) {
                 e.setDeltaMovement(e.getDeltaMovement().add(v.scale(0.0029)));
-                e.hasImpulse = true;
+                e.hurtMarked = true;
             }
         }
 
