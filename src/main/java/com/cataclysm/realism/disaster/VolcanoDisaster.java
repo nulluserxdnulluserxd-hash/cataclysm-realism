@@ -15,8 +15,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Plinian Volcanic Eruption: harmonic tremor precursor, towering incandescent ash column,
- * wind-affected ballistic lava bombs, expanding Pyroclastic Density Current (PDC) surges,
+ * Plinian Volcanic Eruption: harmonic tremor precursor, towering ash column,
+ * wind-affected ballistic lava bombs, expanding pyroclastic density current surges,
  * summit magma pool, and downwind tephra/ash blanket.
  */
 public final class VolcanoDisaster extends DisasterInstance {
@@ -47,7 +47,8 @@ public final class VolcanoDisaster extends DisasterInstance {
                 double horiz = 0.25 + rand.nextDouble() * (0.45 + intensity * 0.11);
                 double up = 0.72 + rand.nextDouble() * 0.45;
                 Vec3 vel = new Vec3(Math.cos(ang) * horiz, up, Math.sin(ang) * horiz);
-                level.addFreshEntity(LavaBombEntity.spawn(level, new Vec3(epicenter.x, ventY + 2.0, epicenter.z), vel));
+                // Ballistic helper — not an Entity; do not addFreshEntity
+                LavaBombEntity.spawn(level, new Vec3(epicenter.x, ventY + 2.0, epicenter.z), vel);
             }
 
             if (phase == DisasterPhase.ACTIVE_PEAK && (ageTicks % 6 == 0)) {
