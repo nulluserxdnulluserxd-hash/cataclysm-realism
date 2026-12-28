@@ -2,7 +2,7 @@ package com.cataclysm.realism.network;
 
 import com.cataclysm.realism.CataclysmMod;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -11,6 +11,8 @@ import net.minecraft.resources.Identifier;
  * Typed client-server network payloads syncing:
  * 1. TelemetryPayload: live wind, pressure, temp, CAPE, SRH, feels-like, pressure trend, disaster status
  * 2. CameraShakePayload: real directional P-wave/S-wave trauma impulse
+ *
+ * Fabric API 0.169+ / Minecraft 26.x uses clientboundPlay() instead of playS2C().
  */
 public final class NetworkPayloads {
     private NetworkPayloads() {}
@@ -25,7 +27,7 @@ public final class NetworkPayloads {
         public static final Type<TelemetryPayload> TYPE =
                 new Type<>(Identifier.fromNamespaceAndPath(CataclysmMod.MOD_ID, "telemetry"));
 
-        public static final StreamCodec<FriendlyByteBuf, TelemetryPayload> CODEC = StreamCodec.of(
+        public static final StreamCodec<RegistryFriendlyByteBuf, TelemetryPayload> CODEC = StreamCodec.of(
                 (buf, p) -> {
                     buf.writeFloat(p.windX);
                     buf.writeFloat(p.windY);
@@ -61,7 +63,7 @@ public final class NetworkPayloads {
         public static final Type<CameraShakePayload> TYPE =
                 new Type<>(Identifier.fromNamespaceAndPath(CataclysmMod.MOD_ID, "camera_shake"));
 
-        public static final StreamCodec<FriendlyByteBuf, CameraShakePayload> CODEC = StreamCodec.of(
+        public static final StreamCodec<RegistryFriendlyByteBuf, CameraShakePayload> CODEC = StreamCodec.of(
                 (buf, p) -> {
                     buf.writeFloat(p.trauma);
                     buf.writeFloat(p.horizontalBias);
@@ -76,7 +78,7 @@ public final class NetworkPayloads {
     }
 
     public static void registerServerPayloads() {
-        PayloadTypeRegistry.playS2C().register(TelemetryPayload.TYPE, TelemetryPayload.CODEC);
-        PayloadTypeRegistry.playS2C().register(CameraShakePayload.TYPE, CameraShakePayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(TelemetryPayload.TYPE, TelemetryPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(CameraShakePayload.TYPE, CameraShakePayload.CODEC);
     }
 }
