@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Doppler-style meteorological HUD for Minecraft 26.4.
- * Uses GuiGraphicsExtractor (GuiGraphics was renamed in 26.x).
+ * GuiGraphics renamed to GuiGraphicsExtractor; HudElement takes DeltaTracker.
  */
 public final class MeteorologicalHud {
     private MeteorologicalHud() {}
@@ -16,22 +16,12 @@ public final class MeteorologicalHud {
         if (!CataclysmConfig.get().enableHudTelemetry) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        // 26.x: options.hideGui removed — use hud isHidden when available
-        try {
-            if (mc.gui != null && mc.gui.getClass().getMethod("isHidden") != null) {
-                // reflective fallback avoided — prefer direct if field exists
-            }
-        } catch (Throwable ignored) {
-        }
-        // Soft check: skip when debug screen is open (F3)
-        if (mc.getDebugOverlay() != null && mc.getDebugOverlay().showDebugScreen()) return;
 
         int x = 10;
         int y = 10;
         boolean active = ClientTelemetryState.intensityEnvelope > 0.01f;
         int h = active ? 74 : 52;
 
-        // GuiGraphicsExtractor still exposes fill / drawString-style helpers in 26.x Fabric
         gui.fill(x, y, x + 242, y + h, 0xB80E141A);
         gui.fill(x, y, x + 3, y + h, ClientTelemetryState.themeColorArgb);
 
@@ -65,7 +55,7 @@ public final class MeteorologicalHud {
         gui.drawString(mc.font, instLine, x + 8, y + 30, 0xFFB0C4D4, false);
 
         if (active) {
-            String alert = String.format("%s [%s] — %s",
+            String alert = String.format("%s [%s] - %s",
                     ClientTelemetryState.disasterName,
                     ClientTelemetryState.scaleLabel,
                     ClientTelemetryState.phaseLabel);
