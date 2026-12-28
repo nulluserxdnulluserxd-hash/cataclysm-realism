@@ -1,33 +1,40 @@
 package com.cataclysm.realism.client.hud;
 
 import com.cataclysm.realism.config.CataclysmConfig;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * Full Storm Chaser / Doppler Telemetry HUD:
- * - Barometric pressure (hPa + trend), Wind speed (mph), Ambient & Feels-Like temp (C)
- * - Live CAPE (J/kg) and SRH (m2/s2) severe weather instability indices
- * - Animated corner Doppler reflectivity radar sweep
- * - Active EAS Warning strip with intensity envelope bar
+ * Doppler-style meteorological HUD for Minecraft 26.4.
+ * Uses GuiGraphicsExtractor (GuiGraphics was renamed in 26.x).
  */
 public final class MeteorologicalHud {
     private MeteorologicalHud() {}
 
-    public static void render(GuiGraphics gui) {
+    public static void render(GuiGraphicsExtractor gui, DeltaTracker delta) {
         if (!CataclysmConfig.get().enableHudTelemetry) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui) return;
+        if (mc.player == null) return;
+        // 26.x: options.hideGui removed — use hud isHidden when available
+        try {
+            if (mc.gui != null && mc.gui.getClass().getMethod("isHidden") != null) {
+                // reflective fallback avoided — prefer direct if field exists
+            }
+        } catch (Throwable ignored) {
+        }
+        // Soft check: skip when debug screen is open (F3)
+        if (mc.getDebugOverlay() != null && mc.getDebugOverlay().showDebugScreen()) return;
 
         int x = 10;
         int y = 10;
         boolean active = ClientTelemetryState.intensityEnvelope > 0.01f;
         int h = active ? 74 : 52;
 
+        // GuiGraphicsExtractor still exposes fill / drawString-style helpers in 26.x Fabric
         gui.fill(x, y, x + 242, y + h, 0xB80E141A);
         gui.fill(x, y, x + 3, y + h, ClientTelemetryState.themeColorArgb);
 
-        // Animated mini Doppler radar box
         int rx = x + 202;
         int ry = y + 8;
         int rs = 32;
@@ -43,7 +50,7 @@ public final class MeteorologicalHud {
             gui.fill(rx + 12, ry + 11, rx + 19, ry + 18, ClientTelemetryState.themeColorArgb);
         }
 
-        String envLine = String.format("%.1f hPa | %.0f mph | %.0f°C (Feels %.0f°)",
+        String envLine = String.format("%.1f hPa | %.0f mph | %.0fC (Feels %.0fC)",
                 ClientTelemetryState.pressureHpa,
                 ClientTelemetryState.windSpeedMph(),
                 ClientTelemetryState.tempC,

@@ -11,10 +11,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.resources.Identifier;
 
 /**
- * Client entrypoint (Minecraft 26.4 / Fabric API 0.169.x):
- * Uses HudElementRegistry (modern replacement for deprecated HudRenderCallback),
- * receives live atmospheric telemetry & directional camera shake payloads,
- * and updates dynamic sky/fog grading.
+ * Client entrypoint for Minecraft 26.4 / Fabric API 0.169.x.
+ * HudElement is (GuiGraphicsExtractor, DeltaTracker).
  */
 public final class CataclysmClient implements ClientModInitializer {
     private static final Identifier HUD_ID =
@@ -44,9 +42,10 @@ public final class CataclysmClient implements ClientModInitializer {
                 context.client().execute(() ->
                         ClientTelemetryState.addTrauma(payload.trauma(), payload.horizontalBias())));
 
-        HudElementRegistry.addLast(HUD_ID, (guiGraphics, tickCounter) -> {
+        // 26.x HudElement signature: GuiGraphicsExtractor + DeltaTracker
+        HudElementRegistry.addLast(HUD_ID, (graphics, delta) -> {
             AtmosphericSkyController.update();
-            MeteorologicalHud.render(guiGraphics);
+            MeteorologicalHud.render(graphics, delta);
         });
     }
 }
