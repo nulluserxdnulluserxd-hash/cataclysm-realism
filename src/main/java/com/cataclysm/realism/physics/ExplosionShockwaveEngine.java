@@ -79,7 +79,6 @@ public final class ExplosionShockwaveEngine {
             }
         }
 
-        // Overpressure glass/ice shatter shell out to 2.2x crater radius
         int shatterR = (int) Math.min(28, energyRadius * 2.2);
         BlockPos origin = BlockPos.containing(center);
         for (int ox = -shatterR; ox <= shatterR; ox += 2) {
@@ -97,7 +96,6 @@ public final class ExplosionShockwaveEngine {
             }
         }
 
-        // Radial shockwave entity impulse & thermal blast damage
         double shockR = energyRadius * 2.8;
         AABB box = new AABB(center.x - shockR, center.y - shockR, center.z - shockR,
                             center.x + shockR, center.y + shockR, center.z + shockR);
@@ -109,11 +107,10 @@ public final class ExplosionShockwaveEngine {
             double falloff = 1.0 - (dist / shockR);
             Vec3 impulse = delta.normalize().scale(falloff * energyRadius * 0.19).add(0, falloff * 0.65, 0);
             e.setDeltaMovement(e.getDeltaMovement().add(impulse));
-            e.hurtMarked = true;
+            e.hasImpulse = true;
             e.hurt(level.damageSources().explosion(null, null), (float) (falloff * energyRadius * 2.4));
         }
 
-        // Updraft plume above impact crater
         windEngine.registerThermal(new WindFieldEngine.ThermalSource(
                 center.x, center.y, center.z, energyRadius * 2.0, 22.0, 320.0
         ));
