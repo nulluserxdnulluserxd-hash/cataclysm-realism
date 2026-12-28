@@ -7,6 +7,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.Level;
@@ -19,8 +20,6 @@ import java.util.List;
 
 /**
  * Detached voxel debris carried by tornadoes, blasts, earthquakes, and structural collapses.
- * Experiences aerodynamic drag, lift inside vortex cores, kinetic impact damage,
- * dust trails, and realistic fracturing/re-placement on landing.
  */
 public final class DebrisBlockEntity extends FallingBlockEntity {
     private BlockState debrisState = Blocks.COBBLESTONE.defaultBlockState();
@@ -38,7 +37,7 @@ public final class DebrisBlockEntity extends FallingBlockEntity {
 
     public static DebrisBlockEntity create(ServerLevel level, double x, double y, double z,
                                            BlockState state, Vec3 initialVelocity) {
-        DebrisBlockEntity e = new DebrisBlockEntity(EntityType.FALLING_BLOCK, level);
+        DebrisBlockEntity e = new DebrisBlockEntity(EntityTypes.FALLING_BLOCK, level);
         e.debrisState = (state != null && !state.isAir()) ? state : Blocks.COBBLESTONE.defaultBlockState();
         e.setPos(x, y, z);
         e.setDeltaMovement(initialVelocity);
@@ -60,45 +59,27 @@ public final class DebrisBlockEntity extends FallingBlockEntity {
             this.discard();
             return;
         }
-        Level lvl = this.level();
-        if (lvl instanceof ServerLevel serverLevel) {
-            WindFieldEngine wind = CataclysmMod.getDirector().getWindEngine();
-            Vec3 w = wind.sampleWindMs(getX(), getY(), getZ());
-            Vec3 vel = getDeltaMovement();
-            double drag = 0.045;
-            double ax = (w.x / 20.0 - vel.x) * drag;
-            double ay = (w.y / 20.0 - vel.y) * drag * 0.65 - 0.04;
-            double az = (w.z / 20.0 - vel.z) * drag;
-            setDeltaMovement(vel.add(ax, ay, az).scale(0.985));
+        super.tick();
+        if (!(this.level() instanceof ServerLevel sl)) return;
 
-            double speed = getDeltaMovement().length();
-            if (speed > 0.45 && (lifeTicks % 4 == 0)) {
-                serverLevel.sendParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), 1, 0.1, 0.1, 0.1, 0.01);
-            }
-            if (speed > 0.38 && (lifeTicks % 3 == 0)) {
-                AABB hitBox = this.getBoundingBox().inflate(0.35);
-                List<Entity> targets = serverLevel.getEntities(this, hitBox, e -> e instanceof LivingEntity);
-                for (Entity t : targets) {
-                    float dmg = (float) Math.min(18.0, speed * speed * 9.5);
-                    t.hurt(serverLevel.damageSources().fallingBlock(this), dmg);
-                }
-            }
+        // Aerodynamic drag and wind carry
+        Vec3 wind = CataclysmMod.getDirector().getWindEngine().sampleWindMs(getX(), getY(), getZ());
+        Vec3 vel = getDeltaMovement();
+        setDeltaMovement(vel.scale(0.985).add(wind.x * 0.004, wind.y * 0.002, wind.z * 0.004));
+        hasImpulse = true;
 
-            if (this.onGround() && lifeTicks > 8) {
-                BlockPos landPos = this.blockPosition();
-                if (serverLevel.getBlockState(landPos).isAir()) {
-                    serverLevel.setBlock(landPos, getBlockState(), 3);
-                }
-                this.discard();
-                return;
+        if (lifeTicks % 4 == 0) {
+            sl.sendParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), 2, 0.2, 0.2, 0.2, 0.01);
+        }
+
+        // Impact damage to nearby living entities
+        if (vel.lengthSqr() > 0.35) {
+            AABB box = getBoundingBox().inflate(0.35);
+            List<Entity> hits = sl.getEntities(this, box, ent -> ent instanceof LivingEntity && ent != this);
+            for (Entity hit : hits) {
+                float dmg = (float) Math.min(12.0, vel.length() * 4.5);
+                hit.hurt(sl.damageSources().fallingBlock(this), dmg);
             }
         }
-        setYRot(getYRot() + spinYaw);
-        setXRot(getXRot() + spinPitch);
-        super.tick();
-    }
-
-    public float getSpinRoll() {
-        return spinRoll * lifeTicks;
     }
 }
