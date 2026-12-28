@@ -1,8 +1,6 @@
 package com.cataclysm.realism.entity;
 
 import com.cataclysm.realism.CataclysmMod;
-import com.cataclysm.realism.physics.WindFieldEngine;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -62,17 +60,15 @@ public final class DebrisBlockEntity extends FallingBlockEntity {
         super.tick();
         if (!(this.level() instanceof ServerLevel sl)) return;
 
-        // Aerodynamic drag and wind carry
         Vec3 wind = CataclysmMod.getDirector().getWindEngine().sampleWindMs(getX(), getY(), getZ());
         Vec3 vel = getDeltaMovement();
         setDeltaMovement(vel.scale(0.985).add(wind.x * 0.004, wind.y * 0.002, wind.z * 0.004));
-        hasImpulse = true;
+        this.hurtMarked = true;
 
         if (lifeTicks % 4 == 0) {
             sl.sendParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), 2, 0.2, 0.2, 0.2, 0.01);
         }
 
-        // Impact damage to nearby living entities
         if (vel.lengthSqr() > 0.35) {
             AABB box = getBoundingBox().inflate(0.35);
             List<Entity> hits = sl.getEntities(this, box, ent -> ent instanceof LivingEntity && ent != this);
