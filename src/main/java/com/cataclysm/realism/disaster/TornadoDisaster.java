@@ -102,12 +102,11 @@ public final class TornadoDisaster extends DisasterInstance {
                     } else if (state.is(Blocks.GRASS_BLOCK) && intensity >= 3) {
                         level.setBlock(target, Blocks.COARSE_DIRT.defaultBlockState(), 3);
                     } else {
-                        level.setBlock(target, Blocks.AIR.defaultBlockState(), 3);
-                        DebrisBlockEntity debris = DebrisBlockEntity.create(
+                        // spawn() / fall() clears the block and registers the entity
+                        DebrisBlockEntity.spawn(
                                 level, bx + 0.5, by + 0.7, bz + 0.5,
                                 state, localWind.scale(0.024).add(0, 0.36, 0)
                         );
-                        level.addFreshEntity(debris);
                         director.getStructuralEngine().enqueueNeighbors(target);
                     }
                 }

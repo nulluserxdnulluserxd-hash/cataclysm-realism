@@ -6,18 +6,14 @@ import com.cataclysm.realism.util.MaterialResistance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.Set;
 
-/**
- * Budgeted BFS structural integrity & progressive collapse solver.
- * When supporting columns are removed by earthquakes, explosions, sinkholes, or tornadoes,
- * neighboring blocks are enqueued and tested against their material's max cantilever span.
- * Unsupported blocks detach as spinning DebrisBlockEntity projectiles with dust & impact damage.
- */
 public final class StructuralIntegrityEngine {
     private static final int MAX_SEARCH_NODES = 64;
     private final Deque<BlockPos> dirtyQueue = new ArrayDeque<>();
@@ -62,7 +58,6 @@ public final class StructuralIntegrityEngine {
 
             if (!hasStructuralSupport(level, pos, props.structuralSpan())) {
                 detachAsDebris(level, pos, state, windEngine);
-                // Cascade stability check upward and sideways
                 for (Direction d : Direction.values()) {
                     if (d != Direction.DOWN) enqueue(pos.relative(d));
                 }
@@ -72,7 +67,6 @@ public final class StructuralIntegrityEngine {
 
     private boolean hasStructuralSupport(ServerLevel level, BlockPos start, int maxSpan) {
         if (maxSpan <= 0) return false;
-        // Fast check: directly resting on a solid block below
         BlockPos below = start.below();
         BlockState belowState = level.getBlockState(below);
         if (MaterialResistance.isGroundedAnchor(belowState)) return true;
@@ -89,7 +83,6 @@ public final class StructuralIntegrityEngine {
             int dist = (int) entry[1];
             expanded++;
 
-            // Vertical load transfer to solid block underneath resets span cost
             BlockPos down = cur.below();
             BlockState downState = level.getBlockState(down);
             if (MaterialResistance.isGroundedAnchor(downState)) return true;
@@ -117,8 +110,8 @@ public final class StructuralIntegrityEngine {
 
     public static void detachAsDebris(ServerLevel level, BlockPos pos, BlockState state, WindFieldEngine windEngine) {
         Vec3 wind = windEngine.sampleWindMs(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
-        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-        DebrisBlockEntity debris = DebrisBlockEntity.create(
+        // Do NOT pre-clear: DebrisBlockEntity.create / FallingBlockEntity.fall clears the cell
+        DebrisBlockEntity.spawn(
                 level,
                 pos.getX() + 0.5,
                 pos.getY() + 0.5,
@@ -126,7 +119,6 @@ public final class StructuralIntegrityEngine {
                 state,
                 wind.scale(0.035)
         );
-        level.addFreshEntity(debris);
     }
 
     public int getPendingCount() {

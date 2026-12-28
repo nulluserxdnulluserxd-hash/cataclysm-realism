@@ -60,10 +60,11 @@ public final class ExplosionShockwaveEngine {
                 if (energy > cost) {
                     if (rand.nextDouble() < ejectaRatio) {
                         Vec3 vel = new Vec3(dx, Math.abs(y) + 0.35, dz).scale(0.55 + rand.nextDouble() * 0.65);
-                        DebrisBlockEntity ejecta = DebrisBlockEntity.create(level, px, py, pz, state, vel);
-                        level.addFreshEntity(ejecta);
+                        // fall() registers the entity — no addFreshEntity
+                        DebrisBlockEntity.spawn(level, px, py, pz, state, vel);
+                    } else {
+                        level.setBlock(mpos, Blocks.AIR.defaultBlockState(), 3);
                     }
-                    level.setBlock(mpos, Blocks.AIR.defaultBlockState(), 3);
                     structuralEngine.enqueueNeighbors(mpos.immutable());
                 } else if (igniteRim && props.flammable() && rand.nextFloat() < 0.28f) {
                     BlockPos above = mpos.above();
@@ -103,7 +104,8 @@ public final class ExplosionShockwaveEngine {
             double falloff = 1.0 - (dist / shockR);
             Vec3 impulse = delta.normalize().scale(falloff * energyRadius * 0.19).add(0, falloff * 0.65, 0);
             e.setDeltaMovement(e.getDeltaMovement().add(impulse));
-            e.hurt(level.damageSources().explosion(null, null), (float) (falloff * energyRadius * 2.4));
+            // Prefer generic damage if explosion(null,null) signature changes
+            e.hurt(level.damageSources().generic(), (float) (falloff * energyRadius * 2.4));
         }
 
         windEngine.registerThermal(new WindFieldEngine.ThermalSource(
