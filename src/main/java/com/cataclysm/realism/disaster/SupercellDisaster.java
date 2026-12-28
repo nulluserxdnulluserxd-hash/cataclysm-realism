@@ -4,6 +4,7 @@ import com.cataclysm.realism.config.CataclysmConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -21,7 +22,6 @@ public final class SupercellDisaster extends DisasterInstance {
     @Override
     protected void onTick(ServerLevel level, DisasterDirector director, DisasterPhase phase, double envelope) {
         RandomSource rand = level.getRandom();
-        // 26.4: setWeatherParameters removed — use rain/thunder levels
         level.setRainLevel(1.0f);
         level.setThunderLevel(1.0f);
 
@@ -35,7 +35,8 @@ public final class SupercellDisaster extends DisasterInstance {
             BlockPos strikePos = new BlockPos(lx, ly, lz);
 
             if (level.isLoaded(strikePos)) {
-                LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level);
+                // 26.x: create requires EntitySpawnReason
+                LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
                 if (bolt != null) {
                     bolt.setPos(lx + 0.5, ly, lz + 0.5);
                     level.addFreshEntity(bolt);

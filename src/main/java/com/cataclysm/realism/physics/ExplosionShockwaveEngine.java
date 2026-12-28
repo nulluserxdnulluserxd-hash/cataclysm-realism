@@ -107,7 +107,7 @@ public final class ExplosionShockwaveEngine {
             double falloff = 1.0 - (dist / shockR);
             Vec3 impulse = delta.normalize().scale(falloff * energyRadius * 0.19).add(0, falloff * 0.65, 0);
             e.setDeltaMovement(e.getDeltaMovement().add(impulse));
-            e.hasImpulse = true;
+            e.hurtMarked = true;
             e.hurt(level.damageSources().explosion(null, null), (float) (falloff * energyRadius * 2.4));
         }
 

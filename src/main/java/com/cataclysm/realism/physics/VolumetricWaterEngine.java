@@ -92,7 +92,8 @@ public final class VolumetricWaterEngine {
                 v.y * drag + buoyancy + push.y,
                 v.z * drag + push.z
         );
-        entity.hasImpulse = true;
+        // 26.x official mappings still use hurtMarked (not hasImpulse)
+        entity.hurtMarked = true;
     }
 
     public int getPendingCount() {

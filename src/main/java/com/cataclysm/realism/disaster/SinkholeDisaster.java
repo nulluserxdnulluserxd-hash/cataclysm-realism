@@ -52,8 +52,9 @@ public final class SinkholeDisaster extends DisasterInstance {
                     }
                 }
             }
+            // 26.x SoundEvents: STONE_BREAK / GRAVEL_BREAK constants removed — use ANVIL_LAND
             level.playSound(null, epicenter.x, y, epicenter.z,
-                    SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 2.2f, 0.45f);
+                    SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 2.2f, 0.45f);
             level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
                     epicenter.x, epicenter.y + 0.5, epicenter.z, 8, layerRadius * 0.6, 0.4, layerRadius * 0.6, 0.04);
             currentLayer++;
