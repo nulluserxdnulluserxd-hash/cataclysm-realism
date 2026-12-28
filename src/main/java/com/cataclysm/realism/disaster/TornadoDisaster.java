@@ -67,13 +67,12 @@ public final class TornadoDisaster extends DisasterInstance {
         );
         director.getWindEngine().registerVortex(vortex);
 
-        // Condensation sheath + turbulent debris collar + rear-flank downdraft curtain
         int rings = 12;
         for (int i = 0; i < rings; i++) {
             double hFrac = i / (double) (rings - 1);
             double h = hFrac * funnelHeight * (phase == DisasterPhase.PRECURSOR ? 0.60 : 1.0);
             double r = efScale.coreRadiusBlocks * (0.40 + 0.90 * hFrac * hFrac) * Math.max(0.28, envelope);
-            if (phase == DisasterPhase.AFTERMATH) r *= 0.45; // Thinning rope-out
+            if (phase == DisasterPhase.AFTERMATH) r *= 0.45;
             double ang = ageTicks * 0.38 + i * 1.15;
             double px = epicenter.x + Math.cos(ang) * r;
             double pz = epicenter.z + Math.sin(ang) * r;
@@ -83,7 +82,6 @@ public final class TornadoDisaster extends DisasterInstance {
             );
         }
 
-        // Physical ground scouring, tree debarking, and block lofting
         if (phase != DisasterPhase.PRECURSOR && CataclysmConfig.get().enableBlockDestruction && (ageTicks % 2 == 0)) {
             int rips = 3 + intensity * 2;
             double coreR = efScale.coreRadiusBlocks * Math.max(0.45, envelope);
@@ -104,7 +102,6 @@ public final class TornadoDisaster extends DisasterInstance {
 
                 Vec3 localWind = vortex.sampleVelocityMs(bx + 0.5, by + 0.5, bz + 0.5);
                 if (localWind.length() >= props.windLiftThresholdMs()) {
-                    // Authentic EF4/EF5 tree debarking
                     if (intensity >= 4 && state.is(Blocks.OAK_LOG)) {
                         level.setBlock(target, Blocks.STRIPPED_OAK_LOG.defaultBlockState(), 3);
                     } else if (state.is(Blocks.GRASS_BLOCK) && intensity >= 3) {
@@ -122,7 +119,6 @@ public final class TornadoDisaster extends DisasterInstance {
             }
         }
 
-        // Pull and loft nearby entities
         double inflR = efScale.outerInfluenceBlocks;
         AABB box = new AABB(epicenter.x - inflR, epicenter.y - 10, epicenter.z - inflR,
                             epicenter.x + inflR, epicenter.y + funnelHeight, epicenter.z + inflR);
@@ -131,7 +127,7 @@ public final class TornadoDisaster extends DisasterInstance {
             Vec3 v = vortex.sampleVelocityMs(e.getX(), e.getY(), e.getZ());
             if (v.lengthSqr() > 1.0) {
                 e.setDeltaMovement(e.getDeltaMovement().add(v.scale(0.0029)));
-                e.hurtMarked = true;
+                e.hasImpulse = true;
             }
         }
 
