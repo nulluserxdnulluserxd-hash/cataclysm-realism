@@ -1,0 +1,20 @@
+{
+  "item.cataclysm.doppler_radar": "Portable Doppler Weather Radar",
+  "item.cataclysm.barometer": "Digital Barometer",
+  "item.cataclysm.seismograph": "Field Seismograph",
+  "item.cataclysm.anemometer": "Cup Anemometer",
+  "item.cataclysm.emergency_flare": "Emergency Rescue Flare",
+  "disaster.cataclysm.tornado": "Tornado / Waterspout",
+  "disaster.cataclysm.earthquake": "Tectonic Earthquake",
+  "disaster.cataclysm.volcano": "Volcanic Eruption",
+  "disaster.cataclysm.tsunami": "Megatsunami",
+  "disaster.cataclysm.supercell": "Supercell Thunderstorm",
+  "disaster.cataclysm.wildfire": "Firestorm Wildfire",
+  "disaster.cataclysm.blizzard": "Polar Blizzard & Hail",
+  "disaster.cataclysm.meteor": "Supersonic Meteor Impact",
+  "disaster.cataclysm.sinkhole": "Karst Sinkhole & Mudslide",
+  "death.attack.cataclysm.debris": "%1$s was struck by tornado debris",
+  "death.attack.cataclysm.shockwave": "%1$s was obliterated by a supersonic shockwave",
+  "death.attack.cataclysm.pyroclastic": "%1$s was engulfed in a pyroclastic surge",
+  "death.attack.cataclysm.hypothermia": "%1$s succumbed to blizzard wind chill"
+}

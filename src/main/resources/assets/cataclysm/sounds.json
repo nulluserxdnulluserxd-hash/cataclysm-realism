@@ -1,0 +1,18 @@
+{
+  "tornado_roar": {
+    "subtitle": "Tornado vortex roaring",
+    "sounds": [{ "name": "minecraft:mob/enderdragon/wings", "pitch": 0.35, "volume": 1.0 }]
+  },
+  "earthquake_rumble": {
+    "subtitle": "Tectonic plates grinding",
+    "sounds": [{ "name": "minecraft:random/explode", "pitch": 0.3, "volume": 1.0 }]
+  },
+  "eas_alert": {
+    "subtitle": "Emergency Alert System chime",
+    "sounds": [{ "name": "minecraft:block/note_block/pling", "pitch": 1.2, "volume": 0.9 }]
+  },
+  "tsunami_crash": {
+    "subtitle": "Massive wave crest crashing",
+    "sounds": [{ "name": "minecraft:liquid/water", "pitch": 0.4, "volume": 1.0 }]
+  }
+}
