@@ -21,9 +21,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/**
- * Supercell Tornado / Waterspout using the analytical Burgers-Rott + multi-vortex suction model.
- */
 public final class TornadoDisaster extends DisasterInstance {
     private final EnhancedFujitaScale efScale;
     private double headingRad;
@@ -125,7 +122,6 @@ public final class TornadoDisaster extends DisasterInstance {
             Vec3 v = vortex.sampleVelocityMs(e.getX(), e.getY(), e.getZ());
             if (v.lengthSqr() > 1.0) {
                 e.setDeltaMovement(e.getDeltaMovement().add(v.scale(0.0029)));
-                e.hurtMarked = true;
             }
         }
 

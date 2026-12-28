@@ -14,10 +14,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/**
- * Fibonacci-sphere raycast blast wave attenuation with overpressure window shattering,
- * tiered crater carving, ballistic ejecta curtains, and radial entity knockback impulse.
- */
 public final class ExplosionShockwaveEngine {
     private static final double GOLDEN_ANGLE = Math.PI * (3.0 - Math.sqrt(5.0));
 
@@ -107,7 +103,6 @@ public final class ExplosionShockwaveEngine {
             double falloff = 1.0 - (dist / shockR);
             Vec3 impulse = delta.normalize().scale(falloff * energyRadius * 0.19).add(0, falloff * 0.65, 0);
             e.setDeltaMovement(e.getDeltaMovement().add(impulse));
-            e.hurtMarked = true;
             e.hurt(level.damageSources().explosion(null, null), (float) (falloff * energyRadius * 2.4));
         }
 

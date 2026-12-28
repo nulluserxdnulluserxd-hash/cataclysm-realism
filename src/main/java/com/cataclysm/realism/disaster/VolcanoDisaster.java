@@ -14,11 +14,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Plinian Volcanic Eruption: harmonic tremor precursor, towering ash column,
- * wind-affected ballistic lava bombs, expanding pyroclastic density current surges,
- * summit magma pool, and downwind tephra/ash blanket.
- */
 public final class VolcanoDisaster extends DisasterInstance {
     private double surgeRadius = 4.0;
 
@@ -47,7 +42,6 @@ public final class VolcanoDisaster extends DisasterInstance {
                 double horiz = 0.25 + rand.nextDouble() * (0.45 + intensity * 0.11);
                 double up = 0.72 + rand.nextDouble() * 0.45;
                 Vec3 vel = new Vec3(Math.cos(ang) * horiz, up, Math.sin(ang) * horiz);
-                // Ballistic helper — not an Entity; do not addFreshEntity
                 LavaBombEntity.spawn(level, new Vec3(epicenter.x, ventY + 2.0, epicenter.z), vel);
             }
 
@@ -69,7 +63,8 @@ public final class VolcanoDisaster extends DisasterInstance {
                 BlockPos ashPos = new BlockPos(ax, ay, az);
                 if (level.isLoaded(ashPos) && level.getBlockState(ashPos).isAir()
                         && !level.getBlockState(ashPos.below()).isAir()) {
-                    level.setBlock(ashPos, Blocks.LIGHT_GRAY_CARPET.defaultBlockState(), 3);
+                    // 26.x: carpet block constants may be missing from Blocks; SNOW is a safe ash stand-in
+                    level.setBlock(ashPos, Blocks.SNOW.defaultBlockState(), 3);
                 }
             }
 

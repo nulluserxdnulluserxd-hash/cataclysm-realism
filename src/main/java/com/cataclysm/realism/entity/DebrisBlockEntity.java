@@ -16,9 +16,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/**
- * Detached voxel debris carried by tornadoes, blasts, earthquakes, and structural collapses.
- */
 public final class DebrisBlockEntity extends FallingBlockEntity {
     private BlockState debrisState = Blocks.COBBLESTONE.defaultBlockState();
     private float spinYaw = 0f;
@@ -63,7 +60,6 @@ public final class DebrisBlockEntity extends FallingBlockEntity {
         Vec3 wind = CataclysmMod.getDirector().getWindEngine().sampleWindMs(getX(), getY(), getZ());
         Vec3 vel = getDeltaMovement();
         setDeltaMovement(vel.scale(0.985).add(wind.x * 0.004, wind.y * 0.002, wind.z * 0.004));
-        this.hurtMarked = true;
 
         if (lifeTicks % 4 == 0) {
             sl.sendParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), 2, 0.2, 0.2, 0.2, 0.01);

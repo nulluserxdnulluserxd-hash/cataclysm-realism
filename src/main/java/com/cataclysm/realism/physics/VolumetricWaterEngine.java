@@ -17,10 +17,6 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Volumetric flood, tsunami wave coupling, lava-cooling steam bursts,
- * weak block erosion, and entity buoyancy/hydrodynamic drag engine.
- */
 public final class VolumetricWaterEngine {
     private final Deque<BlockPos> floodQueue = new ArrayDeque<>();
     private final Set<Long> queuedKeys = new HashSet<>();
@@ -92,8 +88,7 @@ public final class VolumetricWaterEngine {
                 v.y * drag + buoyancy + push.y,
                 v.z * drag + push.z
         );
-        // 26.x official mappings still use hurtMarked (not hasImpulse)
-        entity.hurtMarked = true;
+        // setDeltaMovement is sufficient on 26.x; hurtMarked/hasImpulse not public on this mapping
     }
 
     public int getPendingCount() {
